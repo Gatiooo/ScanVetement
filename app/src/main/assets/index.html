@@ -134,7 +134,7 @@ input[type=file]{display:none}button:disabled{opacity:.45}[hidden]{display:none!
 
 <script>
 const $=i=>document.getElementById(i);
-const M={a:'claude-haiku-5-5',o:'gpt-4o',g:'gemini-2.0-flash'};
+const M={a:'claude-haiku-5-5',o:'gpt-4o',g:'gemini-3.8-flash'};
 const lire=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
 const ecrire=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const KEYS={'OLLIE-MAX-SAM-2026':'max','OLLIE-MIDI-DEMO':'midi','PREMIUM-MAX-OLLIE':'max'};
@@ -170,7 +170,7 @@ function refreshPlan(){
 }
 (function(){try{const q=new URLSearchParams(location.search);const plan=q.get('plan'),key=q.get('key');if(plan==='midi'||plan==='max'){if(key)ecrire('prem_key',key.toUpperCase());setPlan(plan);history.replaceState({},'',location.pathname);document.querySelector('.tabs button[data-p="prem"]').click();$('premMsg').textContent='Plan '+plan+' activé.'}}catch(e){}})();
 
-function charger(){const p=$('prov').value;$('key').value=lire('cle_'+p);$('mod').value=lire('mod_'+p)||M[p]}
+function charger(){const p=$('prov').value;$('key').value=lire('cle_'+p);const saved=lire('mod_'+p);$('mod').value=(p==='g'&&(!saved||saved==='gemini-2.0-flash'))?M[p]:(saved||M[p]);}
 $('prov').value=M[lire('prov')]?lire('prov'):'g';charger();
 $('prov').onchange=()=>{ecrire('prov',$('prov').value);charger()};
 $('key').oninput=()=>ecrire('cle_'+$('prov').value,$('key').value.trim());
@@ -328,10 +328,10 @@ async function ask(prompt,imgList){
     body={model,max_tokens:4000,messages:[{role:'user',content:[...list.map(x=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:x.data}})),{type:'text',text:prompt}]}]}}
   else if(p==='o'){url='https://api.openai.com/v1/chat/completions';h.authorization='Bearer '+key;
     body={model,messages:[{role:'user',content:[{type:'text',text:prompt},...list.map(x=>({type:'image_url',image_url:{url:x.url}}))]}]}}
-  else{url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent';h['x-goog-api-key']=key;
+  else{url='https://generativelanguage.googleapis.com/v1/models/'+encodeURIComponent(model)+':generateContent';h['x-goog-api-key']=key;
     body={contents:[{parts:[{text:prompt},...list.map(x=>({inline_data:{mime_type:'image/jpeg',data:x.data}}))]}],generationConfig:{responseMimeType:'application/json'}}}
   const r=await fetch(url,{method:'POST',headers:h,body:JSON.stringify(body),signal:AbortSignal.timeout(90000)});
-  if(!r.ok)throw r.status===429?'Limite API.':'Erreur '+r.status;
+  if(!r.ok){let detail='';try{const err=await r.json();detail=err.error?.message||''}catch(e){}throw (r.status===429?'Limite API. ':'Erreur API '+r.status+'. ')+(detail||'Vérifie le modèle et la clé API.')}
   const d=await r.json(),t=p==='a'?d.content.map(x=>x.text||'').join(''):p==='o'?d.choices[0].message.content:d.candidates[0].content.parts.map(x=>x.text||'').join('');
   return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
 }
