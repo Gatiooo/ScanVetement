@@ -1,0 +1,374 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Scan Vêtement</title>
+<meta name="theme-color" content="#3b36d9">
+<style>
+:root{color-scheme:light;--bg:#eef0f7;--c:#fff;--i:#171a33;--m:#5d6180;--a:#3b36d9;--on:#fff;--ok:#11734b;--ko:#b3261e;--gold:#c9a227}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10121f;--c:#1b1e31;--i:#eef0ff;--m:#a5a9c8;--a:#9b97ff;--on:#10121f;--ok:#5fd6a2;--ko:#ff8a80;--gold:#e8c547}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--i);font:16px/1.5 system-ui,sans-serif;padding:14px 12px 48px;max-width:480px;margin:auto}
+h1{font-size:1.7rem;margin:0 0 4px;line-height:1.15}h2{font-size:1.05rem;margin:18px 0 8px}p{margin:6px 0}.m{color:var(--m);font-size:.88rem}
+.card{background:var(--c);border-radius:18px;padding:14px;margin-top:10px}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#grid div{position:relative;aspect-ratio:1}#grid img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+#grid button{position:absolute;top:3px;right:3px;width:26px;height:26px;padding:0;margin:0;border-radius:50%;background:#000a;color:#fff;border:0;font-size:12px}
+button,label.b,input,select{font:600 .95rem system-ui;width:100%;padding:12px;margin-top:8px;border-radius:12px;border:2px solid transparent;background:var(--a);color:var(--on);display:block;text-align:center}
+label.s,button.s{background:transparent;color:var(--a);border-color:var(--a)}
+input,select,textarea{background:var(--bg);color:var(--i);text-align:left;font-weight:400}
+textarea{width:100%;min-height:72px;padding:10px;border-radius:12px;border:2px solid transparent;resize:vertical;margin-top:6px}
+input[type=file]{display:none}button:disabled{opacity:.45}[hidden]{display:none!important}
+#prix{font-size:2rem;font-weight:800}#etat{font-size:1.25rem;font-weight:800}summary{font-weight:600;cursor:pointer}
+.tier{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tier button{flex:1;min-width:80px;font-size:.78rem;padding:9px 4px;margin:0}
+.tier button.on{outline:2px solid var(--gold);background:var(--gold);color:#10121f}
+.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:.75rem;font-weight:700;margin-left:4px;vertical-align:middle}
+.badge.real{background:var(--ok);color:#fff}.badge.fake{background:var(--ko);color:#fff}.badge.unk{background:var(--m);color:#fff}
+.quota{font-size:.82rem;color:var(--m);margin:4px 0 0}
+#spotifyWrap iframe{width:100%;height:152px;border:0;border-radius:12px;display:block}
+.vidgrid video{width:100%;border-radius:12px;background:#000;max-height:220px}
+.vidrow{display:flex;gap:8px;align-items:center}
+.vidrow input{flex:1;margin:0}
+.tabs{display:flex;gap:4px;margin:8px 0 4px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:64px;margin:0;padding:9px 4px;font-size:.82rem;background:var(--c);color:var(--i);border:2px solid transparent}
+.tabs button.on{background:var(--a);color:var(--on)}
+.panel{display:none}.panel.on{display:block}
+.paybtn{background:linear-gradient(135deg,#3b36d9,#6c5ce7);margin-top:10px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tools button{margin:0;font-size:.82rem;padding:11px 8px}
+.genout{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.genout img{width:100%;border-radius:12px;background:#0001}
+.genout a{display:block;font-size:.75rem;text-align:center;margin-top:4px;color:var(--a)}
+.framebar{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
+.framebar img{height:72px;border-radius:8px;cursor:pointer;border:2px solid transparent}
+.framebar img.on{border-color:var(--a)}
+</style></head><body>
+<div class="tabs">
+<button type="button" class="on" data-p="scan">Scan</button>
+<button type="button" data-p="video">Vidéo→IA</button>
+<button type="button" data-p="tools">Outils</button>
+<button type="button" data-p="music">Spotify</button>
+<button type="button" data-p="prem">Premium</button>
+</div>
+
+<div id="p-scan" class="panel on">
+<h1>Scan <span id="planBadge" class="badge unk">Gratuit</span></h1>
+<p class="m">Photos · Real/Fake · prix · annonce Vinted</p>
+<p class="quota" id="quotaLine">—</p>
+<div class="card"><div id="grid"></div>
+<label class="b">Photo<input id="f1" type="file" accept="image/*" capture="environment"></label>
+<label class="b s">Galerie<input id="f2" type="file" accept="image/*" multiple></label></div>
+<button id="go" disabled>Analyser</button><p id="msg" role="status" class="m"></p>
+<section id="res" class="card" hidden></section>
+<div id="hist"></div>
+<details class="card" id="reg"><summary>Réglages IA (clé API vision)</summary>
+<select id="prov"><option value="g">Gemini</option><option value="a">Claude</option><option value="o">ChatGPT</option></select>
+<input id="key" type="password" placeholder="Clé API"><input id="mod" placeholder="Modèle (opt)"></details>
+</div>
+
+<div id="p-video" class="panel">
+<h1>Vidéo → IA</h1>
+<p class="m">Filme le vêtement. On extrait des frames et on les envoie à l’IA (même analyse Real/Fake).</p>
+<div class="card">
+<label class="b">Filmer<input id="vcam" type="file" accept="video/*" capture="environment"></label>
+<label class="b s">Choisir vidéo<input id="vfile" type="file" accept="video/*"></label>
+<div id="vidbox"></div>
+<p class="m">Frames extraites (clique pour sélectionner) :</p>
+<div class="framebar" id="frames"></div>
+<button id="vgo" disabled>Analyser frames sélectionnées</button>
+<p id="vmsg" class="m"></p>
+</div>
+</div>
+
+<div id="p-tools" class="panel">
+<h1>Outils IA</h1>
+<p class="m">Génération d’images via APIs peu utilisées (Pollinations classic, fallback). Pas besoin de clé pour la gen d’images.</p>
+<div class="card">
+<p class="m">Décris le vêtement ou utilise le dernier scan. Styles pack Vinted :</p>
+<textarea id="tprompt" placeholder="ex: hoodie noir Nike, logo blanc, vue face, fond blanc studio"></textarea>
+<div class="tools">
+<button type="button" data-tool="vinted">Pack Vinted<br><span class="m">3 angles pro</span></button>
+<button type="button" data-tool="flatlay">Flatlay</button>
+<button type="button" data-tool="mannequin">Sur mannequin</button>
+<button type="button" data-tool="ghost">Ghost mannequin</button>
+<button type="button" data-tool="detail">Zoom détail / logo</button>
+<button type="button" data-tool="cleanbg">Fond blanc clean</button>
+<button type="button" data-tool="lifestyle">Lifestyle outdoor</button>
+<button type="button" data-tool="tag">Étiquette nette</button>
+</div>
+<select id="imgmodel" style="margin-top:10px">
+<option value="flux">flux (Pollinations)</option>
+<option value="turbo">turbo</option>
+<option value="">default</option>
+</select>
+<button id="tgen" class="s">Générer</button>
+<p id="tmsg" class="m"></p>
+<div class="genout" id="genout"></div>
+</div>
+</div>
+
+<div id="p-music" class="panel">
+<h1>Spotify</h1>
+<div class="card">
+<div class="vidrow">
+<input id="spurl" type="url" placeholder="https://open.spotify.com/track/...">
+<button type="button" id="spload" style="width:auto;padding:12px 14px;margin:0">OK</button>
+</div>
+<div id="spotifyWrap"></div>
+</div>
+</div>
+
+<div id="p-prem" class="panel">
+<h1>Premium</h1>
+<p class="m">Gratuit 10/j · Midi 25/j · 3,99€ · Max ∞ · 8,99€</p>
+<p class="quota" id="quotaLine2">—</p>
+<div class="card">
+<div class="tier">
+<button type="button" data-t="free">Gratuit</button>
+<button type="button" data-t="midi">Midi</button>
+<button type="button" data-t="max">Max</button>
+</div>
+<input id="pkey" type="text" placeholder="Clé premium">
+<button type="button" id="unlock" class="s">Activer clé</button>
+<button type="button" id="payMidi" class="paybtn">Payer Midi 3,99€</button>
+<button type="button" id="payMax" class="paybtn">Payer Max 8,99€</button>
+<p id="premMsg" class="m"></p>
+</div>
+</div>
+
+<script>
+const $=i=>document.getElementById(i);
+const M={a:'claude-haiku-5-5',o:'gpt-4o',g:'gemini-2.0-flash'};
+const lire=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
+const ecrire=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const KEYS={'OLLIE-MAX-SAM-2026':'max','OLLIE-MIDI-DEMO':'midi','PREMIUM-MAX-OLLIE':'max'};
+const LIMITS={free:10,midi:25,max:Infinity};
+const PAY_BASE=(()=>{try{const u=new URL(location.href);if(u.protocol==='file:'||u.hostname==='localhost')return 'https://TON-DOMAINE.com/pay.html';return u.origin+'/pay.html'}catch(e){return 'https://TON-DOMAINE.com/pay.html'}})();
+
+let photos=[],busy=false,ver=0,hist=[],selFrames=[],lastDesc='';
+try{hist=JSON.parse(lire('hist'))||[]}catch(e){}
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+
+document.querySelectorAll('.tabs button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');$('p-'+b.dataset.p).classList.add('on');
+  };
+});
+
+function today(){return new Date().toISOString().slice(0,10)}
+function getPlan(){const k=lire('prem_key').toUpperCase().trim();if(k&&KEYS[k])return KEYS[k];const p=lire('plan')||'free';return (p==='midi'||p==='max')?p:'free'}
+function setPlan(p){ecrire('plan',p);refreshPlan()}
+function usageKey(){return 'use_'+today()}
+function getUsed(){return parseInt(lire(usageKey())||'0',10)||0}
+function incUsed(){const n=getUsed()+1;ecrire(usageKey(),String(n));return n}
+function left(){const lim=LIMITS[getPlan()];return lim===Infinity?Infinity:Math.max(0,lim-getUsed())}
+function refreshPlan(){
+  const p=getPlan(),lim=LIMITS[p],u=getUsed(),names={free:'Gratuit',midi:'Midi',max:'Max'};
+  const b=$('planBadge');b.textContent=names[p];b.className='badge '+(p==='max'?'real':'unk');
+  b.style.background=p==='max'?'var(--gold)':p==='midi'?'var(--a)':'var(--m)';
+  const line=lim===Infinity?('Max · ∞ · utilisés : '+u):('Plan '+names[p]+' · '+u+'/'+lim+' · restants : '+left());
+  $('quotaLine').textContent=line;if($('quotaLine2'))$('quotaLine2').textContent=line;
+  document.querySelectorAll('.tier button').forEach(btn=>btn.classList.toggle('on',btn.dataset.t===p));
+}
+(function(){try{const q=new URLSearchParams(location.search);const plan=q.get('plan'),key=q.get('key');if(plan==='midi'||plan==='max'){if(key)ecrire('prem_key',key.toUpperCase());setPlan(plan);history.replaceState({},'',location.pathname);document.querySelector('.tabs button[data-p="prem"]').click();$('premMsg').textContent='Plan '+plan+' activé.'}}catch(e){}})();
+
+function charger(){const p=$('prov').value;$('key').value=lire('cle_'+p);$('mod').value=lire('mod_'+p)||M[p]}
+$('prov').value=M[lire('prov')]?lire('prov'):'g';charger();
+$('prov').onchange=()=>{ecrire('prov',$('prov').value);charger()};
+$('key').oninput=()=>ecrire('cle_'+$('prov').value,$('key').value.trim());
+$('mod').oninput=()=>ecrire('mod_'+$('prov').value,$('mod').value.trim());
+
+document.querySelectorAll('.tier button').forEach(btn=>{
+  btn.onclick=()=>{const t=btn.dataset.t;if(t==='free'){ecrire('prem_key','');setPlan('free');$('premMsg').textContent='Gratuit.';return}
+  const k=lire('prem_key').toUpperCase().trim();if(k&&KEYS[k]===t){setPlan(t);return}$('premMsg').textContent='Payer ou coller une clé.';};
+});
+$('unlock').onclick=()=>{const raw=$('pkey').value.trim().toUpperCase();if(!raw||!KEYS[raw]){$('premMsg').textContent='Clé invalide.';return}ecrire('prem_key',raw);setPlan(KEYS[raw]);$('premMsg').textContent='OK · '+KEYS[raw];$('pkey').value=''};
+function openPay(plan){const price=plan==='midi'?'3.99':'8.99';const ret=encodeURIComponent(location.href.split('?')[0]);location.href=PAY_BASE+'?plan='+plan+'&price='+price+'&return='+ret}
+$('payMidi').onclick=()=>openPay('midi');$('payMax').onclick=()=>openPay('max');
+
+/* photos */
+function draw(){
+  $('grid').replaceChildren(...photos.map((p,n)=>{const d=el('div',''),i=el('img',''),x=el('button','✕');i.src=p.url;x.onclick=()=>{photos.splice(n,1);ver++;draw()};d.append(i,x);return d}));
+  $('go').disabled=busy||!photos.length||left()===0;
+}
+async function add(e){
+  const files=[...e.target.files];e.target.value='';ver++;$('res').hidden=true;
+  for(const f of files){if(photos.length>=6){$('msg').textContent='6 max';break}
+    try{const i=await createImageBitmap(f),k=Math.min(1,1100/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',.82);photos.push({url,data:url.split(',')[1]})}catch(x){$('msg').textContent='Photo illisible'}}
+  draw();
+}
+$('f1').onchange=$('f2').onchange=add;
+
+/* video → frames → IA */
+function extractFrames(file,count=6){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file);
+    const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
+    v.onloadedmetadata=async()=>{
+      try{
+        const dur=v.duration||1,frames=[];
+        const c=document.createElement('canvas'),ctx=c.getContext('2d');
+        for(let i=0;i<count;i++){
+          const t=(i+0.5)/count*dur;
+          await new Promise(r=>{v.onseeked=r;v.currentTime=Math.min(t,dur-0.05)});
+          const k=Math.min(1,900/Math.max(v.videoWidth,v.videoHeight));
+          c.width=v.videoWidth*k;c.height=v.videoHeight*k;ctx.drawImage(v,0,0,c.width,c.height);
+          const dataUrl=c.toDataURL('image/jpeg',.8);
+          frames.push({url:dataUrl,data:dataUrl.split(',')[1],t});
+        }
+        URL.revokeObjectURL(url);resolve(frames);
+      }catch(e){URL.revokeObjectURL(url);reject(e)}
+    };
+    v.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('video'))};
+  });
+}
+async function loadVideo(e){
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('vmsg').textContent='Extraction frames…';$('vgo').disabled=true;selFrames=[];
+  $('vidbox').innerHTML='';const vid=document.createElement('video');vid.src=URL.createObjectURL(f);vid.controls=true;vid.playsInline=true;vid.style.width='100%';vid.style.borderRadius='12px';$('vidbox').appendChild(vid);
+  try{
+    const frames=await extractFrames(f,6);
+    $('frames').replaceChildren(...frames.map((fr,n)=>{
+      const img=document.createElement('img');img.src=fr.url;img.className='on';img.title=fr.t.toFixed(1)+'s';
+      img.onclick=()=>{img.classList.toggle('on');selFrames=frames.filter((_,i)=>$('frames').children[i].classList.contains('on'));$('vgo').disabled=!selFrames.length||left()===0};
+      return img;
+    }));
+    selFrames=frames.slice();$('vgo').disabled=!selFrames.length||left()===0;
+    $('vmsg').textContent=frames.length+' frames · sélectionne puis analyse';
+  }catch(err){$('vmsg').textContent='Impossible d’extraire les frames (format / codec).'}
+}
+$('vcam').onchange=$('vfile').onchange=loadVideo;
+
+$('vgo').onclick=async()=>{
+  if(!selFrames.length||left()===0)return;
+  photos=selFrames.map(f=>({url:f.url,data:f.data}));
+  document.querySelector('.tabs button[data-p="scan"]').click();
+  draw();$('go').click();
+};
+
+/* image gen — Pollinations classic (no key) + mirror fallbacks */
+const TOOL_PROMPTS={
+  vinted:(b)=>[
+    b+', professional product photo, front view, soft studio lighting, pure white background, high detail, ecommerce, no mannequin, no text',
+    b+', professional product photo, back view, pure white background, soft shadows, ecommerce listing',
+    b+', 45 degree angle product shot, white seamless background, catalog style, sharp focus'
+  ],
+  flatlay:(b)=>[b+', flat lay on white surface, top-down view, natural soft light, fashion catalog, no wrinkles exaggerated, high resolution'],
+  mannequin:(b)=>[b+', worn on invisible style mannequin, front view, studio white background, fashion e-commerce'],
+  ghost:(b)=>[b+', ghost mannequin effect, hollow garment shape, pure white background, professional retouch, ecommerce'],
+  detail:(b)=>[b+', extreme close-up of logo label and fabric texture, macro photography, sharp detail, soft neutral background'],
+  cleanbg:(b)=>[b+', isolated on pure white background, product centered, soft shadow under, commercial photography'],
+  lifestyle:(b)=>[b+', lifestyle photo outdoor neutral setting, natural daylight, model-free focus on garment, editorial fashion'],
+  tag:(b)=>[b+', clear close-up of clothing care label and brand tag, readable text if any, neutral background, product photography']
+};
+
+function pollinationsUrl(prompt,model){
+  const p=encodeURIComponent(prompt.slice(0,400));
+  const seed=Math.floor(Math.random()*1e9);
+  let u='https://image.pollinations.ai/prompt/'+p+'?width=768&height=1024&nologo=true&enhance=true&seed='+seed;
+  if(model)u+='&model='+encodeURIComponent(model);
+  return u;
+}
+async function genOne(prompt,model){
+  const url=pollinationsUrl(prompt,model);
+  // load as Image to verify; also provide direct link
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.crossOrigin='anonymous';
+    const t=setTimeout(()=>reject(new Error('timeout')),45000);
+    img.onload=()=>{clearTimeout(t);resolve({url,w:img.naturalWidth,h:img.naturalHeight})};
+    img.onerror=()=>{clearTimeout(t);reject(new Error('load'))};
+    img.src=url+(url.includes('?')?'&':'?')+'t='+Date.now();
+  });
+}
+
+document.querySelectorAll('.tools button').forEach(btn=>{
+  btn.onclick=()=>{
+    const tool=btn.dataset.tool;
+    const base=($('tprompt').value.trim()||lastDesc||'clothing item').replace(/\s+/g,' ');
+    const list=TOOL_PROMPTS[tool](base);
+    $('tprompt').value=list[0];
+    $('tmsg').textContent=tool==='vinted'?'Pack Vinted : 3 angles en file…':'1 image · '+tool;
+    runGen(list);
+  };
+});
+$('tgen').onclick=()=>{
+  const p=$('tprompt').value.trim();if(!p){$('tmsg').textContent='Écris un prompt.';return}
+  runGen([p]);
+};
+async function runGen(prompts){
+  const model=$('imgmodel').value;
+  $('tgen').disabled=true;$('tmsg').textContent='Génération…';$('genout').innerHTML='';
+  for(let i=0;i<prompts.length;i++){
+    $('tmsg').textContent='Image '+(i+1)+'/'+prompts.length+'…';
+    try{
+      const r=await genOne(prompts[i],model);
+      const cell=document.createElement('div');
+      const img=document.createElement('img');img.src=r.url;img.alt='gen';
+      const a=document.createElement('a');a.href=r.url;a.target='_blank';a.rel='noopener';a.download='vinted-'+Date.now()+'.jpg';a.textContent='Ouvrir / DL';
+      cell.append(img,a);$('genout').appendChild(cell);
+    }catch(e){
+      const cell=document.createElement('div');
+      cell.innerHTML='<p class="m">Échec image '+(i+1)+' (réseau / rate-limit Pollinations). Réessaie.</p>';
+      $('genout').appendChild(cell);
+    }
+  }
+  $('tmsg').textContent='Terminé.';$('tgen').disabled=false;
+}
+
+/* spotify */
+function toEmbed(url){try{const u=new URL(url.trim());const m=u.pathname.match(/\/(track|album|playlist|episode|show)\/([a-zA-Z0-9]+)/);if(!m)return null;return 'https://open.spotify.com/embed/'+m[1]+'/'+m[2]+'?utm_source=generator&theme=0'}catch(e){return null}}
+$('spload').onclick=()=>{const emb=toEmbed($('spurl').value);if(!emb)return;$('spotifyWrap').innerHTML='<iframe src="'+emb+'" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>';ecrire('sp_url',$('spurl').value.trim())};
+(function(){const s=lire('sp_url');if(s){$('spurl').value=s;$('spload').click()}})();
+
+async function ask(prompt,imgList){
+  const list=imgList||photos;
+  const p=$('prov').value,key=$('key').value.trim(),model=$('mod').value.trim()||M[p];
+  if(!key){document.querySelector('.tabs button[data-p="scan"]').click();$('reg').open=true;throw'Clé API vision manquante.';}
+  let url,h={'content-type':'application/json'},body;
+  if(p==='a'){url='https://api.anthropic.com/v1/messages';Object.assign(h,{'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'});
+    body={model,max_tokens:4000,messages:[{role:'user',content:[...list.map(x=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:x.data}})),{type:'text',text:prompt}]}]}}
+  else if(p==='o'){url='https://api.openai.com/v1/chat/completions';h.authorization='Bearer '+key;
+    body={model,messages:[{role:'user',content:[{type:'text',text:prompt},...list.map(x=>({type:'image_url',image_url:{url:x.url}}))]}]}}
+  else{url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent';h['x-goog-api-key']=key;
+    body={contents:[{parts:[{text:prompt},...list.map(x=>({inline_data:{mime_type:'image/jpeg',data:x.data}}))]}],generationConfig:{responseMimeType:'application/json'}}}
+  const r=await fetch(url,{method:'POST',headers:h,body:JSON.stringify(body),signal:AbortSignal.timeout(90000)});
+  if(!r.ok)throw r.status===429?'Limite API.':'Erreur '+r.status;
+  const d=await r.json(),t=p==='a'?d.content.map(x=>x.text||'').join(''):p==='o'?d.choices[0].message.content:d.candidates[0].content.parts.map(x=>x.text||'').join('');
+  return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+}
+
+function show(r){
+  const t=r.taches||[],s=$('res');
+  const auth=(r.authenticite||'inconnu').toLowerCase();
+  let badgeCls='unk',badgeTxt='Inconnu';
+  if(auth.includes('vrai')||auth==='real'||auth==='authentique'){badgeCls='real';badgeTxt='REAL'}
+  else if(auth.includes('faux')||auth==='fake'||auth.includes('contref')){badgeCls='fake';badgeTxt='FAKE'}
+  lastDesc=(r.type||'')+' '+(r.marque&&r.marque!=='inconnue'?r.marque:'')+' '+(r.etat||'');
+  if($('tprompt')&&!$('tprompt').value)$('tprompt').value=lastDesc.trim();
+  const e=el('p',t.length?'Taches : '+t.length:r.photo_suffisante?'Aucune tache':'Photos insuffisantes');e.id='etat';
+  e.style.color=t.length?'var(--ko)':r.photo_suffisante?'var(--ok)':'inherit';
+  const authEl=el('p','');authEl.innerHTML='Authenticité : <span class="badge '+badgeCls+'">'+badgeTxt+'</span> '+(r.auth_explication||'');
+  const prix=el('p',r.prix_min+' à '+r.prix_max+' €');prix.id='prix';
+  s.replaceChildren(authEl,e,...t.map(x=>el('p',x.zone+' : '+x.description+(x.conseil?'. '+x.conseil:''))),
+    el('h2',r.type+', marque '+r.marque),el('p','État : '+r.etat),prix,el('p',r.explication,'m'),
+    el('h2','Annonce Vinted'),el('p',r.annonce),el('p','Estimation photo · pas une authentification juridique.','m'));
+  s.hidden=false;
+}
+function histo(){$('hist').replaceChildren(...(hist.length?[el('h2','Derniers'),...hist.map(r=>{const b=el('button',(r.type||'?')+' · '+(r.authenticite||'?')+' · '+r.prix_min+'-'+r.prix_max+'€');b.onclick=()=>{show(r);$('res').scrollIntoView()};return b})]:[]))}
+
+const ANALYZE_PROMPT='Ces images montrent un même vêtement (étiquette, logo, coutures, matière). Réponds en français, uniquement JSON : {"vetement":bool,"type":string,"marque":string ("inconnue" si illisible),"etat":string,"taches":[{"zone":string,"description":string,"conseil":string}],"photo_suffisante":bool,"prix_min":nombre,"prix_max":nombre,"explication":string,"annonce":string (annonce Vinted 2-3 phrases, honnête),"authenticite":"real"|"fake"|"inconnu","auth_explication":string}. Authenticité uniquement sur indices visibles.';
+
+$('go').onclick=async()=>{
+  if(left()===0){$('msg').textContent='Quota → Premium';document.querySelector('.tabs button[data-p="prem"]').click();return}
+  busy=true;draw();$('res').hidden=true;const n=ver,t0=Date.now();
+  const tm=setInterval(()=>$('msg').textContent='Analyse… '+Math.round((Date.now()-t0)/1000)+'s',400);
+  let fin='';
+  try{
+    const r=await ask(ANALYZE_PROMPT);
+    if(n!==ver)fin='Photos changées.';
+    else if(!r.vetement)fin='Aucun vêtement détecté.';
+    else{incUsed();refreshPlan();show(r);hist=[r,...hist].slice(0,5);ecrire('hist',JSON.stringify(hist));histo();$('res').scrollIntoView();fin=''}
+  }catch(e){fin=typeof e==='string'?e:'Échec analyse.'}
+  clearInterval(tm);$('msg').textContent=fin;busy=false;draw();
+};
+refreshPlan();histo();
+</script></body></html>
