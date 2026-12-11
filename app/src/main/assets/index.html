@@ -38,6 +38,27 @@ input[type=file]{display:none}button:disabled{opacity:.45}[hidden]{display:none!
 .framebar{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
 .framebar img{height:72px;border-radius:8px;cursor:pointer;border:2px solid transparent}
 .framebar img.on{border-color:var(--a)}
+/* Nouveau thème premium */
+:root{color-scheme:dark;--bg:#090d18;--c:#121a2b;--i:#f3f6ff;--m:#9aa8c2;--a:#8b5cf6;--on:#fff;--ok:#34d399;--ko:#fb7185;--gold:#fbbf24}
+*{box-sizing:border-box}body{max-width:560px;padding:18px 14px 56px;background:radial-gradient(ellipse at 10% 0%,#252052 0,transparent 42%),radial-gradient(ellipse at 95% 15%,#103b48 0,transparent 36%),var(--bg);color:var(--i);font:15px/1.55 Inter,system-ui,sans-serif}
+h1{font-size:2rem;font-weight:850;letter-spacing:-.05em;margin:10px 0 2px}h2{font-size:1.05rem;font-weight:750;margin:20px 0 9px}p{margin:7px 0}.m,.quota{color:var(--m)}
+.card{background:linear-gradient(145deg,rgba(26,37,59,.96),rgba(17,25,42,.96));border:1px solid rgba(164,180,210,.13);border-radius:22px;padding:16px;margin-top:13px;box-shadow:0 12px 35px #0003}
+.tabs{position:sticky;top:8px;z-index:5;display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;padding:7px;background:#10182bdc;border:1px solid #ffffff16;border-radius:17px;backdrop-filter:blur(16px);box-shadow:0 8px 28px #0005}
+.tabs button{flex:1;min-width:72px;margin:0;padding:10px 8px;font-size:.78rem;border:0;border-radius:12px;background:transparent;color:#aab6ce;white-space:nowrap}.tabs button.on{background:linear-gradient(135deg,#8b5cf6,#5b7cfa);color:white;box-shadow:0 5px 16px #7048e855}
+button,label.b{font:700 .92rem system-ui;width:100%;padding:13px 14px;margin-top:9px;border-radius:14px;border:1px solid transparent;background:linear-gradient(135deg,#8b5cf6,#5865e8);color:#fff;display:block;text-align:center;transition:transform .15s,filter .15s}button:active,label.b:active{transform:scale(.985)}
+label.s,button.s{background:#ffffff08;color:#c7b9ff;border:1px solid #9c83ff66}
+input,select,textarea{width:100%;background:#0b1220;color:var(--i);border:1px solid #ffffff20;border-radius:13px;padding:12px 13px;margin-top:9px;text-align:left;font:400 .94rem system-ui;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#9b80ff;box-shadow:0 0 0 3px #8b5cf622}textarea{min-height:100px;resize:vertical}input[type=file]{display:none}button:disabled{opacity:.45}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}#grid div{position:relative;aspect-ratio:1}#grid img{width:100%;height:100%;object-fit:cover;border-radius:15px;border:1px solid #ffffff24}#grid button{position:absolute;top:3px;right:3px;width:28px;height:28px;padding:0;margin:0;border-radius:50%;background:#080b14dd;color:white;border:1px solid #ffffff55;font-size:12px}
+#go{font-size:1rem;padding:15px;background:linear-gradient(110deg,#8b5cf6,#477cf7,#14b8a6);box-shadow:0 8px 25px #6546d944}
+.badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:.72rem;font-weight:800;margin-left:4px;vertical-align:middle}.badge.real{background:#0d805b;color:white}.badge.fake{background:#a82d50;color:white}.badge.unk{background:#46536b;color:white}
+#prix{font-size:2.2rem;font-weight:900;letter-spacing:-.05em;color:#a9f5d6}#etat{font-size:1.2rem;font-weight:800}
+.tier{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.tier button{flex:1;min-width:80px;font-size:.8rem;padding:10px 5px;margin:0}.tier button.on{outline:2px solid var(--gold);background:var(--gold);color:#10121f}.paybtn{background:linear-gradient(135deg,#f59e0b,#ea580c);margin-top:10px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.tools button{margin:0;min-height:58px;font-size:.83rem;padding:11px 9px;background:#1a2740;border:1px solid #ffffff17;color:#e8edff}
+.genout{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}.genout img{width:100%;border-radius:15px;background:#0004;border:1px solid #ffffff22;aspect-ratio:3/4;object-fit:cover}.genout a{display:block;font-size:.82rem;text-align:center;margin-top:6px;color:#c4b5fd}
+.framebar{display:flex;gap:7px;overflow-x:auto;padding:8px 0}.framebar img{height:76px;border-radius:10px;cursor:pointer;border:2px solid transparent}.framebar img.on{border-color:#a78bfa}
+#spotifyWrap iframe{width:100%;height:152px;border:0;border-radius:14px;display:block}summary{font-weight:750;cursor:pointer;padding:4px}.panel{display:none}.panel.on{display:block;animation:fadein .22s ease}@keyframes fadein{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}
+#msg,#tmsg,#vmsg,#premMsg{padding:7px 2px;min-height:24px}@media(min-width:600px){body{padding-top:24px}.tabs button{font-size:.85rem}}
 </style></head><body>
 <div class="tabs">
 <button type="button" class="on" data-p="scan">Scan</button>
@@ -78,10 +99,10 @@ input[type=file]{display:none}button:disabled{opacity:.45}[hidden]{display:none!
 
 <div id="p-tools" class="panel">
 <h1>Outils IA</h1>
-<p class="m">Génération d’images via APIs peu utilisées (Pollinations classic, fallback). Pas besoin de clé pour la gen d’images.</p>
+<p class="m">Crée des visuels propres pour tes annonces. Ajoute ta clé API Pollinations pour lancer les créations.</p>
 <div class="card">
 <p class="m">Décris le vêtement ou utilise le dernier scan. Styles pack Vinted :</p>
-<textarea id="tprompt" placeholder="ex: hoodie noir Nike, logo blanc, vue face, fond blanc studio"></textarea>
+<textarea id="tprompt" placeholder="Ex. hoodie noir, logo blanc, vue face, fond studio blanc"></textarea><input id="pollKey" type="password" autocomplete="off" placeholder="Clé API Pollinations (sk_…)" aria-label="Clé API Pollinations">
 <div class="tools">
 <button type="button" data-tool="vinted">Pack Vinted<br><span class="m">3 angles pro</span></button>
 <button type="button" data-tool="flatlay">Flatlay</button>
@@ -93,9 +114,7 @@ input[type=file]{display:none}button:disabled{opacity:.45}[hidden]{display:none!
 <button type="button" data-tool="tag">Étiquette nette</button>
 </div>
 <select id="imgmodel" style="margin-top:10px">
-<option value="flux">flux (Pollinations)</option>
-<option value="turbo">turbo</option>
-<option value="">default</option>
+<option value="black-forest-labs/flux.1-schnell">Flux Schnell (rapide)</option><option value="tongyi-mai/z-image-turbo">Z-Image Turbo</option><option value="black-forest-labs/flux.2-klein-4b">Flux 2 Klein</option>
 </select>
 <button id="tgen" class="s">Générer</button>
 <p id="tmsg" class="m"></p>
@@ -135,6 +154,8 @@ input[type=file]{display:none}button:disabled{opacity:.45}[hidden]{display:none!
 <script>
 const $=i=>document.getElementById(i);
 const M={a:'claude-haiku-5-5',o:'gpt-4o',g:'gemini-3.8-flash'};
+$('pollKey').value=lire('poll_key');
+$('pollKey').oninput=()=>ecrire('poll_key',$('pollKey').value.trim());
 const lire=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
 const ecrire=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const KEYS={'OLLIE-MAX-SAM-2026':'max','OLLIE-MIDI-DEMO':'midi','PREMIUM-MAX-OLLIE':'max'};
@@ -261,25 +282,32 @@ const TOOL_PROMPTS={
 };
 
 function pollinationsUrl(prompt,model){
-  const p=encodeURIComponent(prompt.slice(0,400));
-  const seed=Math.floor(Math.random()*1e9);
-  let u='https://image.pollinations.ai/prompt/'+p+'?width=768&height=1024&nologo=true&enhance=true&seed='+seed;
-  if(model)u+='&model='+encodeURIComponent(model);
-  return u;
+  const p=encodeURIComponent(prompt.slice(0,700)),key=$('pollKey').value.trim();
+  const params=new URLSearchParams({width:'768',height:'1024',nologo:'true',enhance:'true',safe:'true',model:model||'black-forest-labs/flux.1-schnell',key});
+  return 'https://gen.pollinations.ai/image/'+p+'?'+params.toString();
 }
 async function genOne(prompt,model){
-  const url=pollinationsUrl(prompt,model);
-  // load as Image to verify; also provide direct link
-  return new Promise((resolve,reject)=>{
-    const img=new Image();
-    img.crossOrigin='anonymous';
-    const t=setTimeout(()=>reject(new Error('timeout')),45000);
-    img.onload=()=>{clearTimeout(t);resolve({url,w:img.naturalWidth,h:img.naturalHeight})};
-    img.onerror=()=>{clearTimeout(t);reject(new Error('load'))};
-    img.src=url+(url.includes('?')?'&':'?')+'t='+Date.now();
-  });
+  const key=$('pollKey').value.trim();
+  if(!key)throw new Error('Ajoute ta clé API Pollinations dans le champ ci-dessus. Crée-la sur enter.pollinations.ai.');
+  const candidates=[model||'black-forest-labs/flux.1-schnell','tongyi-mai/z-image-turbo','black-forest-labs/flux.2-klein-4b'];
+  let lastError;
+  for(let attempt=0;attempt<2;attempt++){
+    for(const candidate of [...new Set(candidates)]){
+      const url=pollinationsUrl(prompt,candidate);
+      try{
+        const result=await new Promise((resolve,reject)=>{
+          const img=new Image(),timer=setTimeout(()=>reject(new Error('Délai dépassé')),60000);
+          img.onload=()=>{clearTimeout(timer);resolve({url,w:img.naturalWidth,h:img.naturalHeight,model:candidate})};
+          img.onerror=()=>{clearTimeout(timer);reject(new Error('Serveur indisponible ou clé refusée'))};
+          img.src=url+'&retry='+Date.now();
+        });
+        return result;
+      }catch(err){lastError=err}
+    }
+    await new Promise(resolve=>setTimeout(resolve,1200*(attempt+1)));
+  }
+  throw lastError||new Error('Génération indisponible');
 }
-
 document.querySelectorAll('.tools button').forEach(btn=>{
   btn.onclick=()=>{
     const tool=btn.dataset.tool;
@@ -296,18 +324,19 @@ $('tgen').onclick=()=>{
 };
 async function runGen(prompts){
   const model=$('imgmodel').value;
+  if(!$('pollKey').value.trim()){$('tmsg').textContent='Ajoute une clé Pollinations (sk_…) pour activer la génération.';return}
   $('tgen').disabled=true;$('tmsg').textContent='Génération…';$('genout').innerHTML='';
   for(let i=0;i<prompts.length;i++){
     $('tmsg').textContent='Image '+(i+1)+'/'+prompts.length+'…';
     try{
       const r=await genOne(prompts[i],model);
       const cell=document.createElement('div');
-      const img=document.createElement('img');img.src=r.url;img.alt='gen';
-      const a=document.createElement('a');a.href=r.url;a.target='_blank';a.rel='noopener';a.download='vinted-'+Date.now()+'.jpg';a.textContent='Ouvrir / DL';
+      const img=document.createElement('img');img.src=r.url;img.alt='Visuel généré';
+      const a=document.createElement('a');a.href=r.url;a.target='_blank';a.rel='noopener';a.download='vinted-'+Date.now()+'.jpg';a.textContent='Ouvrir / télécharger · '+r.model.split('/').pop();
       cell.append(img,a);$('genout').appendChild(cell);
     }catch(e){
       const cell=document.createElement('div');
-      cell.innerHTML='<p class="m">Échec image '+(i+1)+' (réseau / rate-limit Pollinations). Réessaie.</p>';
+      cell.appendChild(el('p','Échec image '+(i+1)+' : '+(e.message||'serveur indisponible')+'. Vérifie la clé et réessaie.','m'));
       $('genout').appendChild(cell);
     }
   }
@@ -367,7 +396,7 @@ $('go').onclick=async()=>{
     if(n!==ver)fin='Photos changées.';
     else if(!r.vetement)fin='Aucun vêtement détecté.';
     else{incUsed();refreshPlan();show(r);hist=[r,...hist].slice(0,5);ecrire('hist',JSON.stringify(hist));histo();$('res').scrollIntoView();fin=''}
-  }catch(e){fin=typeof e==='string'?e:'Échec analyse.'}
+  }catch(e){fin=typeof e==='string'?e:(e&&e.message?e.message:'Échec analyse.')}
   clearInterval(tm);$('msg').textContent=fin;busy=false;draw();
 };
 refreshPlan();histo();
