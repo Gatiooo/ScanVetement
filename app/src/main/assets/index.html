@@ -73,7 +73,24 @@ summary{font-weight:650;cursor:pointer;padding:5px}
 <h1>Outils IA</h1>
 <p class="m">Crée des visuels propres pour tes annonces. Ajoute ta clé API Pollinations pour lancer les créations.</p>
 <div class="card">
-<p class="m">Décris le vêtement ou utilise le dernier scan. Styles pack Vinted :</p>
+<div class="card" id="photoEditCard">
+<strong>Créer une photo IA à partir de ton article</strong>
+<p class="m">Choisis une vraie photo du vêtement : l'IA s'en servira comme référence.</p>
+<label class="b s">Choisir la photo de l'article<input id="editPhoto" type="file" accept="image/*"></label>
+<div id="editPreview" style="margin-top:10px"></div>
+<select id="editStyle" aria-label="Style de photo">
+<option value="fond blanc studio">Fond blanc professionnel</option>
+<option value="photo à plat (flatlay), vue du dessus">Photo à plat (flatlay)</option>
+<option value="présenté sur un mannequin réaliste">Sur mannequin</option>
+<option value="mannequin fantôme e-commerce">Mannequin fantôme</option>
+<option value="mise en scène lifestyle sobre et réaliste">Ambiance lifestyle</option>
+<option value="gros plan produit mettant en valeur la matière">Détail de la matière</option>
+</select>
+<button type="button" id="editGenerate">Générer depuis ma photo</button>
+<p id="editMsg" class="m" role="status"></p>
+<div id="editResult" class="genout"></div>
+<p class="m">L'IA peut modifier certains détails : vérifie toujours le résultat avant de publier l'annonce.</p>
+</div><p class="m">Décris le vêtement ou utilise le dernier scan. Styles pack Vinted :</p>
 <textarea id="tprompt" placeholder="Ex. hoodie noir, logo blanc, vue face, fond studio blanc"></textarea><input id="pollKey" type="password" autocomplete="off" placeholder="Clé API Pollinations (sk_…)" aria-label="Clé API Pollinations">
 <div class="tools">
 <button type="button" data-tool="vinted">Pack Vinted<br><span class="m">3 angles pro</span></button>
@@ -317,6 +334,52 @@ async function runGen(prompts){
   }
   $('tmsg').textContent='Terminé.';$('tgen').disabled=false;
 }
+
+/* Edition d'image à partir d'une vraie photo — Gemini */
+let editSource=null;
+$('editPhoto').onchange=async e=>{
+  const file=e.target.files&&e.target.files[0];e.target.value='';
+  if(!file)return;
+  if(!file.type.startsWith('image/')){$('editMsg').textContent='Choisis un fichier image.';return}
+  $('editMsg').textContent='Préparation de la photo…';$('editResult').replaceChildren();
+  try{
+    const bitmap=await createImageBitmap(file);
+    const scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+    canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+    const dataUrl=canvas.toDataURL('image/jpeg',.86);
+    editSource={data:dataUrl.split(',')[1],url:dataUrl,mime:'image/jpeg'};
+    const img=document.createElement('img');img.src=dataUrl;img.alt='Photo de l’article sélectionnée';img.style.cssText='width:100%;max-height:260px;object-fit:contain;border-radius:12px';
+    $('editPreview').replaceChildren(img);$('editMsg').textContent='Photo prête.';
+  }catch(err){editSource=null;$('editMsg').textContent='Impossible de lire cette photo.'}
+};
+$('editGenerate').onclick=async()=>{
+  if(!editSource){$('editMsg').textContent='Choisis d’abord une photo de ton article.';return}
+  const key=lire('cle_g').trim();
+  if(!key){$('editMsg').textContent='Ajoute ta clé API Gemini dans Scan > Réglages IA, puis sélectionne Gemini.';return}
+  const btn=$('editGenerate');btn.disabled=true;$('editResult').replaceChildren();$('editMsg').textContent='L’IA prépare la photo… cela peut prendre un moment.';
+  const style=$('editStyle').value;
+  const prompt='Edit the provided clothing product photograph for a high-quality second-hand fashion listing. Create: '+style+'. CRITICAL: use the exact same garment from the input photo. Preserve its real color, cut, proportions, fabric texture, seams, logos, labels, patterns, wear and defects. Do not invent branding, text, accessories or garment details. Do not replace it with a different item. Keep the garment clearly recognizable and realistic. Only change the presentation, background, lighting and requested display style. Return the edited image.';
+  try{
+    const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent',{
+      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({contents:[{parts:[{text:prompt},{inlineData:{mimeType:editSource.mime,data:editSource.data}}]}],generationConfig:{responseModalities:['TEXT','IMAGE']}}),
+      signal:AbortSignal.timeout(180000)
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error?.message||('Erreur API '+response.status));
+    const parts=data.candidates?.[0]?.content?.parts||[];
+    const generated=parts.find(p=>p.inlineData?.data);
+    if(!generated)throw new Error(parts.map(p=>p.text||'').filter(Boolean).join(' ')||'Aucune image reçue. Vérifie que le modèle image est disponible avec ta clé Gemini.');
+    const mime=generated.inlineData.mimeType||'image/png';
+    const url='data:'+mime+';base64,'+generated.inlineData.data;
+    const cell=document.createElement('div'),img=document.createElement('img'),a=document.createElement('a');
+    img.src=url;img.alt='Photo du vêtement modifiée par IA';
+    a.href=url;a.download='scan-vetement-photo-ia.'+(mime.includes('jpeg')?'jpg':'png');a.textContent='Télécharger la photo';
+    cell.append(img,a);$('editResult').append(cell);$('editMsg').textContent='Photo générée ! Vérifie les détails avant de la publier.';
+  }catch(err){$('editMsg').textContent='Échec : '+(err.message||'erreur inconnue')+'. Vérifie ta clé Gemini et réessaie.'}
+  finally{btn.disabled=false}
+};
 
 /* spotify */
 function toEmbed(url){try{const u=new URL(url.trim());const m=u.pathname.match(/\/(track|album|playlist|episode|show)\/([a-zA-Z0-9]+)/);if(!m)return null;return 'https://open.spotify.com/embed/'+m[1]+'/'+m[2]+'?utm_source=generator&theme=0'}catch(e){return null}}
